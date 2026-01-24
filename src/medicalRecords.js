@@ -1,33 +1,63 @@
 const medicalRecords = [
   {
     id: 1,
-    name: "John Doe",
-    age: 45,
-    gender: "Male",
-    diagnosis: "Hypertension",
-    doctor: "Dr. Smith",
-    date: "2024-01-15",
-    prescription: "Lisinopril 10mg"
+    name: "John Oliver",
+    dob: "12-12-1993",
+    height: "6.1ft",
+    records: [
+      {
+        date: "12-10-2019",
+        diagnosis: "Viral Infection",
+        weight: "85.3kg",
+        doctor: "Dr. Alok Kumar"
+      },
+      {
+        date: "10-08-2019",
+        diagnosis: "Diabetes",
+        weight: "84.8kg",
+        doctor: "Dr. Matheus"
+      }
+    ]
   },
   {
     id: 2,
-    name: "Jane Smith",
-    age: 32,
-    gender: "Female",
-    diagnosis: "Diabetes Type 2",
-    doctor: "Dr. Johnson",
-    date: "2024-01-20",
-    prescription: "Metformin 500mg"
+    name: "Bob Martin",
+    dob: "02-03-1989",
+    height: "5.9ft",
+    records: [
+      {
+        date: "15-11-2019",
+        diagnosis: "Fever",
+        weight: "75.5kg",
+        doctor: "Dr. Christopher"
+      },
+      {
+        date: "22-09-2019",
+        diagnosis: "Hypertension",
+        weight: "76.2kg",
+        doctor: "Dr. Alok Kumar"
+      }
+    ]
   },
   {
     id: 3,
-    name: "Bob Johnson",
-    age: 58,
-    gender: "Male",
-    diagnosis: "Arthritis",
-    doctor: "Dr. Williams",
-    date: "2024-01-25",
-    prescription: "Ibuprofen 400mg"
+    name: "Alice Williams",
+    dob: "18-07-1995",
+    height: "5.6ft",
+    records: [
+      {
+        date: "08-12-2019",
+        diagnosis: "Migraine",
+        weight: "62.3kg",
+        doctor: "Dr. Sarah Johnson"
+      },
+      {
+        date: "20-10-2019",
+        diagnosis: "Allergy",
+        weight: "61.8kg",
+        doctor: "Dr. Matheus"
+      }
+    ]
   }
 ];
 
