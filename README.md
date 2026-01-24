@@ -1,147 +1,240 @@
-# 환자 의료 기록
+# 환자 의료 기록 챌린지 (풀스택)
 
 ## 문제 설명
 
-환자의 의료 기록을 조회하고 탐색할 수 있는 "Patient Medical Records" React 애플리케이션을 만듭니다. 구현한 코드는 제공된 모든 테스트를 통과해야 합니다.
+React + Express + SQLite3를 사용하여 환자의 의료 기록을 조회하고 탐색할 수 있는 풀스택 애플리케이션을 만듭니다.
 
-## 요구사항
+이 프로젝트에서는:
+- **프론트엔드**: React로 UI 구현 및 API 호출
+- **백엔드**: Express로 REST API 구현
+- **데이터베이스**: SQLite3로 환자 데이터 관리
 
-### 1. 컴포넌트 구조
-애플리케이션은 두 개의 컴포넌트로 구성됩니다:
-- **Search**: 드롭다운 선택 메뉴와 "Show" 버튼을 포함
-- **Records**: 선택된 환자의 프로필과 의료 기록을 테이블로 표시하며, "Next" 버튼으로 다음 환자로 이동
+## 📋 요구사항
 
-### 2. 드롭다운 메뉴
-- Search 컴포넌트는 `medicalRecords.js`의 환자 이름으로 채워진 드롭다운 메뉴를 가져야 함
-- 기본적으로 "Select Patient"가 표시되며 `disabled` 속성이 있어야 함
+### 프론트엔드
+1. **Search 컴포넌트**: 환자 선택 드롭다운과 Show 버튼
+2. **Records 컴포넌트**: 환자 프로필과 의료 기록 테이블
+3. **API 연동**: 백엔드 API를 호출하여 데이터 표시
 
-### 3. 초기 상태
-- 애플리케이션이 처음 로드될 때, Records 컴포넌트는 **보이지만** 빈 데이터(플레이스홀더)로 표시됨
-- 환자 이름, DOB, Height는 플레이스홀더 텍스트 표시
-- 테이블은 빈 행으로 표시
+### 백엔드
+1. **데이터베이스**: SQLite3로 환자 및 의료 기록 저장
+2. **REST API**: 
+   - `GET /api/patients` - 모든 환자 목록
+   - `GET /api/patients/:id` - 특정 환자 정보
+   - `GET /api/patients/:id/records` - 특정 환자의 의료 기록
 
-### 4. Show 버튼 기능
-- 환자를 선택하지 않고 "Show"를 클릭하면 `"Please select a patient name"` 메시지가 포함된 alert이 표시되어야 함
-- 환자를 선택한 후 "Show"를 클릭하면 해당 환자의 상세 정보와 의료 기록이 표시되어야 함
+### 데이터베이스 스키마
 
-### 5. Next 버튼 기능
-- "Next" 버튼을 클릭하면 ID 순서에 따라 다음 환자의 의료 기록이 표시되어야 함
-- 마지막 환자의 기록이 표시된 상태에서 "Next"를 클릭하면 첫 번째 환자로 순환해야 함
+**patients 테이블**
+```sql
+CREATE TABLE patients (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  dob TEXT NOT NULL,
+  height TEXT NOT NULL
+);
+```
 
-### 6. Records 컴포넌트 구조
-환자 프로필:
-- Patient Name (환자 이름)
-- DOB (생년월일)
-- Height (키)
+```sql
+CREATE TABLE medical_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  patient_id INTEGER NOT NULL,
+  date TEXT NOT NULL,
+  diagnosis TEXT NOT NULL,
+  weight TEXT NOT NULL,
+  doctor TEXT NOT NULL,
+  FOREIGN KEY (patient_id) REFERENCES patients(id)
+);
+```
 
-의료 기록 테이블:
-- SL (번호)
-- Date (날짜)
-- Diagnosis (진단명)
-- Weight (체중)
-- Doctor (담당의)
-
-## Sample Interaction
-
-**초기 상태**
-- 드롭다운 메뉴에 "Select Patient"가 표시됨
-- Records 컴포넌트가 보이지만 빈 플레이스홀더 데이터로 표시됨
-- Next 버튼이 보임
-
-**사용자 동작 1**
-- 사용자가 드롭다운에서 환자를 선택하지 않고 "Show"를 클릭
-- "Please select a patient name" alert이 표시됨
-
-**사용자 동작 2**
-- 사용자가 드롭다운에서 환자를 선택하고 "Show"를 클릭
-- 선택한 환자의 프로필(이름, DOB, Height)과 의료 기록이 테이블에 표시됨
-
-**사용자 동작 3**
-- 사용자가 "Next" 버튼을 클릭
-- 다음 환자의 정보와 기록이 표시됨
-
-**사용자 동작 4**
-- 마지막 환자에서 "Next" 버튼을 클릭
-- 첫 번째 환자로 순환됨
-
-## 설치 및 실행
+## 🚀 설치 및 실행
 
 ### 의존성 설치
 ```bash
 npm install
-npx playwright install
 ```
 
-### 개발 서버 실행
+### 개발 서버 실행 (프론트엔드 + 백엔드 동시 실행)
 ```bash
 npm run dev
 ```
-브라우저에서 http://localhost:3000 으로 접속
+
+- 프론트엔드: http://localhost:3000
+- 백엔드 API: http://localhost:5000
+
+### 개별 실행
+```bash
+# 프론트엔드만
+npm run client
+
+# 백엔드만
+npm run server
+```
 
 ### 테스트 실행
 ```bash
 npm test
 ```
 
-### UI 모드로 테스트 실행
-```bash
-npm run test:ui
-```
-
-### 헤드 모드로 테스트 실행 (브라우저 보이기)
-```bash
-npm run test:headed
-```
-
-## 프로젝트 구조
+## 📂 프로젝트 구조
 
 ```
 patient-medical-records/
-├── src/
+├── src/                    # 프론트엔드
 │   ├── components/
-│   │   ├── Search.jsx       # TODO: 환자 검색 컴포넌트 구현
-│   │   └── Records.jsx      # TODO: 환자 기록 표시 컴포넌트 구현
-│   ├── medicalRecords.js    # 환자 데이터 (제공됨)
-│   ├── App.jsx              # TODO: 메인 App 컴포넌트 구현
-│   ├── App.css              # 스타일 (제공됨)
-│   └── main.jsx             # 진입점 (제공됨)
+│   │   ├── Search.jsx      # 70% 구현됨 - TODO: API 호출
+│   │   └── Records.jsx     # 70% 구현됨 - TODO: API 호출
+│   ├── api/
+│   │   └── patients.js     # TODO: API 함수 구현
+│   ├── App.jsx             # 80% 구현됨
+│   └── medicalRecords.js   # 임시 데이터 (API 연동 후 제거)
+├── server/                 # 백엔드
+│   ├── server.js           # TODO: API 라우트 구현
+│   ├── db.js               # ✅ DB 연결 완성
+│   └── schema.sql          # ✅ DB 스키마 참고용
 ├── tests/
-│   └── medical-records.spec.js  # Playwright 테스트 케이스
-├── index.html
-├── package.json
-├── vite.config.js
-└── playwright.config.js
+│   └── medical-records.spec.js
+└── package.json
 ```
 
-## 구현해야 할 부분 (TODO)
+## ✅ 구현 상태
 
-### 1. App.jsx
+### 프론트엔드
+- ✅ UI 구조 완성
+- ✅ State 관리 구조
+- ✅ Props 연결
+- ❌ API 호출 (TODO)
+
+### 백엔드
+- ✅ Express 서버 구조
+- ✅ SQLite3 DB 연결
+- ✅ 테이블 자동 생성
+- ✅ 샘플 데이터 삽입
+- ❌ API 엔드포인트 (TODO)
+
+## 📝 구현해야 할 부분
+
+### 1️⃣ 백엔드 API (server/server.js)
+
+```javascript
+// TODO 1: 모든 환자 목록 조회
+app.get('/api/patients', (req, res) => {
+  const sql = 'SELECT id, name, dob, height FROM patients';
+  db.all(sql, [], (err, rows) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    res.json(rows);
+  });
+});
+
+// TODO 2: 특정 환자 정보 조회
+app.get('/api/patients/:id', (req, res) => {
+  const sql = 'SELECT * FROM patients WHERE id = ?';
+  // db.get() 사용
+});
+
+// TODO 3: 환자의 의료 기록 조회
+app.get('/api/patients/:id/records', (req, res) => {
+  const sql = 'SELECT * FROM medical_records WHERE patient_id = ? ORDER BY date DESC';
+  // db.all() 사용
+});
+```
+
+### 2️⃣ 프론트엔드 API 함수 (src/api/patients.js)
+
+```javascript
+// TODO 1: 환자 목록 가져오기
+export const fetchPatients = async () => {
+  const response = await fetch(`${API_URL}/patients`);
+  return await response.json();
+};
+
+// TODO 2: 환자 정보 + 의료 기록 가져오기
+export const fetchPatientWithRecords = async (patientId) => {
+  const [patientRes, recordsRes] = await Promise.all([
+    fetch(`${API_URL}/patients/${patientId}`),
+    fetch(`${API_URL}/patients/${patientId}/records`)
+  ]);
+  
+  const patient = await patientRes.json();
+  const records = await recordsRes.json();
+  
+  return { patient, records };
+};
+```
+
+### 3️⃣ 프론트엔드 컴포넌트
+
+**Search.jsx - useEffect 부분**
+```javascript
+React.useEffect(() => {
+  const loadPatients = async () => {
+    try {
+      const data = await fetchPatients();
+      setPatients(data);
+    } catch (error) {
+      console.error('환자 목록 로드 실패:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  loadPatients();
+}, []);
+```
+
+**Records.jsx - useEffect 부분**
+```javascript
+React.useEffect(() => {
+  if (!patientId) return;
+  
+  const loadPatientData = async () => {
+    try {
+      setLoading(true);
+      const data = await fetchPatientWithRecords(patientId);
+      setPatient(data.patient);
+      setRecords(data.records);
+    } catch (error) {
+      console.error('환자 데이터 로드 실패:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  loadPatientData();
+}, [patientId]);
+```
+
+### 4️⃣ App.jsx 핸들러
+
 ```javascript
 const handleShowPatient = (patientId) => {
-  // setCurrentPatientId(patientId); 구현
+  setCurrentPatientId(patientId);
 };
 
 const handleNextPatient = () => {
-  // 1. 현재 환자의 index 찾기
-  // 2. 다음 index 계산 (순환)
-  // 3. 다음 환자 ID로 state 업데이트
+  const currentIndex = PATIENT_IDS.indexOf(currentPatientId);
+  const nextIndex = (currentIndex + 1) % PATIENT_IDS.length;
+  setCurrentPatientId(PATIENT_IDS[nextIndex]);
 };
 ```
 
-### 2. Search.jsx
-```javascript
-const handleShowClick = () => {
-  // 1. selectedPatientId가 "0"이면 alert 표시
-  // 2. 아니면 onShowPatient(Number(selectedPatientId)) 호출
-};
-```
+## 🎯 학습 목표
 
-### 3. Records.jsx
-```javascript
-const patient = null
-// 이 한 줄만 구현하면 됩니다!
-```
+1. **SQL 작성**: SELECT 쿼리 작성 (WHERE, ORDER BY)
+2. **REST API**: Express로 CRUD API 엔드포인트 구현
+3. **비동기 처리**: async/await, Promise.all 사용
+4. **API 연동**: fetch로 백엔드 데이터 가져오기
+5. **풀스택 통합**: 프론트엔드-백엔드 연결
 
-## 과제 목표
+## 🏆 과제 목표
 
-Search, Records, App 컴포넌트를 구현하여 모든 테스트를 통과하세요.
+백엔드 API를 구현하고, 프론트엔드에서 API를 호출하여 모든 테스트를 통과하세요!
+
+**구현 순서**:
+1. 백엔드 API 3개 구현 (server.js)
+2. API 호출 함수 2개 구현 (api/patients.js)
+3. 프론트엔드 컴포넌트에서 API 연동
+4. App.jsx 핸들러 완성
+
+Good luck! 🚀

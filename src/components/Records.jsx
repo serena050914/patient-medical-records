@@ -1,17 +1,49 @@
 import React from 'react';
-import medicalRecords from '../medicalRecords';
+import { fetchPatientWithRecords } from '../api/patients';
 
 function Records({ patientId, onNext }) {
-  // TODO: patientId를 사용하여 medicalRecords에서 해당 환자 찾기
-  // const patient = medicalRecords.find(...);
-  const patient = null; // TODO: 이 줄을 수정하여 실제 환자를 찾으세요
+  const [patient, setPatient] = React.useState(null);
+  const [records, setRecords] = React.useState([]);
+  const [loading, setLoading] = React.useState(false);
+
+  // TODO: patientId가 변경될 때마다 환자 정보와 의료 기록 불러오기
+  React.useEffect(() => {
+    if (!patientId) {
+      setPatient(null);
+      setRecords([]);
+      return;
+    }
+
+    // TODO: fetchPatientWithRecords() API 호출하여 데이터 가져오기
+    // 힌트:
+    // const loadPatientData = async () => {
+    //   try {
+    //     setLoading(true);
+    //     const data = await fetchPatientWithRecords(patientId);
+    //     setPatient(data.patient);
+    //     setRecords(data.records);
+    //   } catch (error) {
+    //     console.error('환자 데이터 로드 실패:', error);
+    //   } finally {
+    //     setLoading(false);
+    //   }
+    // };
+    // loadPatientData();
+
+    // 임시: medicalRecords 사용 (API 구현 후 제거)
+    import('../medicalRecords').then(module => {
+      const foundPatient = module.default.find(p => p.id === patientId);
+      if (foundPatient) {
+        setPatient(foundPatient);
+        setRecords(foundPatient.records || []);
+      }
+    });
+  }, [patientId]);
   
   return (
     <div className="patient-profile-container" id="profile-view">
       <div className="layout-row justify-content-center">
         <div id="patient-profile" data-testid="patient-profile" className="mx-auto">
-          {/* TODO: patient가 있으면 patient.name, patient.dob, patient.height 표시 */}
-          {/* TODO: patient가 없으면 플레이스홀더 텍스트 표시 */}
           <h4 id="patient-name">{patient ? patient.name : "Patient Name"}</h4>
           <h5 id="patient-dob">DOB: {patient ? patient.dob : "Patient DOB"}</h5>
           <h5 id="patient-height">Height: {patient ? patient.height : "Patient Height"}</h5>
@@ -36,10 +68,12 @@ function Records({ patientId, onNext }) {
           </tr>
         </thead>
         <tbody id="table-body" data-testid="patient-table">
-          {/* TODO: patient가 있고 patient.records가 있으면 map하여 각 행 표시 */}
-          {/* TODO: patient가 없으면 빈 행 표시 */}
-          {patient && patient.records ? (
-            patient.records.map((record, index) => (
+          {loading ? (
+            <tr>
+              <td colSpan="5" style={{ textAlign: 'center' }}>Loading...</td>
+            </tr>
+          ) : records && records.length > 0 ? (
+            records.map((record, index) => (
               <tr key={index}>
                 <td>{index + 1}</td>
                 <td>{record.date}</td>
