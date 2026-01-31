@@ -6,7 +6,7 @@ function Records({ patientId, onNext }) {
   const [records, setRecords] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
 
-  // TODO: patientId가 변경될 때마다 환자 정보와 의료 기록 불러오기
+  // patientId가 변경될 때마다 환자 정보와 의료 기록 불러오기
   React.useEffect(() => {
     if (!patientId) {
       setPatient(null);
@@ -14,32 +14,24 @@ function Records({ patientId, onNext }) {
       return;
     }
 
-    // TODO: fetchPatientWithRecords() API 호출하여 데이터 가져오기
-    // 힌트:
-    // const loadPatientData = async () => {
-    //   try {
-    //     setLoading(true);
-    //     const data = await fetchPatientWithRecords(patientId);
-    //     setPatient(data.patient);
-    //     setRecords(data.records);
-    //   } catch (error) {
-    //     console.error('환자 데이터 로드 실패:', error);
-    //   } finally {
-    //     setLoading(false);
-    //   }
-    // };
-    // loadPatientData();
-
-    // 임시: medicalRecords 사용 (API 구현 후 제거)
-    import('../medicalRecords').then(module => {
-      const foundPatient = module.default.find(p => p.id === patientId);
-      if (foundPatient) {
-        setPatient(foundPatient);
-        setRecords(foundPatient.records || []);
+    const loadPatientData = async () => {
+      try {
+        setLoading(true);
+        const data = await fetchPatientWithRecords(patientId);
+        setPatient(data.patient);
+        setRecords(Array.isArray(data.records) ? data.records : []);
+      } catch (error) {
+        console.error('환자 데이터 로드 실패:', error);
+        setPatient(null);
+        setRecords([]);
+      } finally {
+        setLoading(false);
       }
-    });
+    };
+
+    loadPatientData();
   }, [patientId]);
-  
+
   return (
     <div className="patient-profile-container" id="profile-view">
       <div className="layout-row justify-content-center">
@@ -48,8 +40,8 @@ function Records({ patientId, onNext }) {
           <h5 id="patient-dob">DOB: {patient ? patient.dob : "Patient DOB"}</h5>
           <h5 id="patient-height">Height: {patient ? patient.height : "Patient Height"}</h5>
         </div>
-        <button 
-          className="mt-10 mr-10" 
+        <button
+          className="mt-10 mr-10"
           data-testid="next-btn"
           onClick={onNext}
         >
@@ -74,7 +66,7 @@ function Records({ patientId, onNext }) {
             </tr>
           ) : records && records.length > 0 ? (
             records.map((record, index) => (
-              <tr key={index}>
+              <tr key={record.id ?? index}>
                 <td>{index + 1}</td>
                 <td>{record.date}</td>
                 <td>{record.diagnosis}</td>

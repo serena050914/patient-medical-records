@@ -12,16 +12,22 @@ function App() {
   const [currentPatientId, setCurrentPatientId] = React.useState(null);
 
   const handleShowPatient = (patientId) => {
-    // TODO: 선택된 환자 ID로 state 업데이트
-    // patientId를 사용하여 currentPatientId state를 설정하세요
+    // 선택된 환자 ID로 state 업데이트
+    setCurrentPatientId(patientId);
   };
 
   const handleNextPatient = () => {
-    // TODO: 다음 환자로 이동 (마지막 환자이면 첫 번째로 순환)
-    // 힌트:
-    // 1. PATIENT_IDS에서 현재 환자의 index를 찾습니다
-    // 2. 다음 index를 계산합니다 (% 연산자 사용)
-    // 3. 다음 환자의 ID로 state를 업데이트합니다
+    // currentPatientId가 아직 없으면 첫 환자로
+    if (!currentPatientId) {
+      setCurrentPatientId(PATIENT_IDS[0]);
+      return;
+    }
+
+    // 다음 환자로 이동 (마지막 환자이면 첫 번째로 순환)
+    const currentIndex = PATIENT_IDS.indexOf(currentPatientId);
+    const safeIndex = currentIndex === -1 ? 0 : currentIndex;
+    const nextIndex = (safeIndex + 1) % PATIENT_IDS.length;
+    setCurrentPatientId(PATIENT_IDS[nextIndex]);
   };
 
   return (
@@ -29,9 +35,9 @@ function App() {
       <h1>{title}</h1>
       <div className="content">
         <Search onShowPatient={handleShowPatient} />
-        <Records 
-          patientId={currentPatientId} 
-          onNext={handleNextPatient} 
+        <Records
+          patientId={currentPatientId}
+          onNext={handleNextPatient}
         />
       </div>
     </div>

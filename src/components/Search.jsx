@@ -6,33 +6,42 @@ function Search({ onShowPatient }) {
   const [patients, setPatients] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
 
-  // TODO: 컴포넌트 마운트 시 환자 목록 불러오기
+  // 컴포넌트 마운트 시 환자 목록 불러오기
   React.useEffect(() => {
-    // TODO: fetchPatients() API 호출하여 환자 목록 가져오기
+    const loadPatients = async () => {
+      try {
+        const data = await fetchPatients();
+        setPatients(data);
+      } catch (error) {
+        console.error('환자 목록 로드 실패:', error);
+        setPatients([]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    // 임시: medicalRecords 사용 (API 구현 후 제거)
-    import('../medicalRecords').then(module => {
-      setPatients(module.default);
-      setLoading(false);
-    });
+    loadPatients();
   }, []);
 
   const handleShowClick = () => {
-    // TODO: Show 버튼 클릭 로직 구현
-    // 요구사항:
-    // 1. selectedPatientId가 "0"이면 alert("Please select a patient name") 표시
-    // 2. 선택된 환자가 있으면 onShowPatient(Number(selectedPatientId)) 호출
+    // 1) 미선택이면 알림
+    if (selectedPatientId === "0") {
+      alert("Please select a patient name");
+      return;
+    }
+    // 2) 선택된 환자면 콜백 호출
+    onShowPatient(Number(selectedPatientId));
   };
 
   if (loading) {
     return <div className="layout-row align-items-baseline select-form-container">Loading...</div>;
   }
-  
+
   return (
     <div className="layout-row align-items-baseline select-form-container">
       <div className="select">
-        <select 
-          data-testid="patient-name" 
+        <select
+          data-testid="patient-name"
           value={selectedPatientId}
           onChange={(e) => setSelectedPatientId(e.target.value)}
         >
